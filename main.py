@@ -17,8 +17,8 @@ import json
 # Configuração de Backend para Windows
 try:
     torchaudio.set_audio_backend("soundfile")
-except:
-    pass
+except Exception:
+    pass  # soundfile backend optional, proceed with default
 
 # ===== CONFIGURAÇÕES IA =====
 SAMPLE_RATE = 16000
@@ -184,8 +184,8 @@ class ItsjustNotesApp(ctk.CTk):
                 with open(SETTINGS_FILE, 'r') as f:
                     settings = json.load(f)
                     return settings.get("language", "pt")
-        except:
-            pass
+        except Exception:
+            pass  # Use default language on load failure
         return "pt"
 
     def save_settings(self):
@@ -1218,6 +1218,7 @@ Your registered voices are automatically saved and will be available next time y
             sd.stop()
 
             original_text = button.cget("text")
+            original_color = button.cget("fg_color")
             stop_text = "⏹ Parar Áudio" if self.language == "pt" else "⏹ Stop Audio"
             button.configure(text=stop_text, fg_color="#E74C3C")
 
@@ -1238,16 +1239,16 @@ Your registered voices are automatically saved and will be available next time y
                 try:
                     sd.play(audio_data, SAMPLE_RATE)
                     sd.wait()
-                except:
+                except Exception:
                     pass
                 finally:
-                    self.after(0, lambda: button.configure(text=original_text, fg_color="#9B59B6"))
+                    self.after(0, lambda: button.configure(text=original_text, fg_color=original_color))
 
             threading.Thread(target=play_thread, daemon=True).start()
 
         except Exception as e:
             messagebox.showerror(self.t("error"), f"Erro ao reproduzir áudio: {str(e)}")
-            button.configure(text=original_text, fg_color="#9B59B6")
+            button.configure(text=original_text, fg_color=original_color)
 
     def learning_file_process_with_segment(self, name, file_path, start_time, duration):
         """Processa arquivo de áudio com segmento específico"""
